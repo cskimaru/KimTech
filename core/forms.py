@@ -63,7 +63,7 @@ class OrderForm(forms.ModelForm):
         labels = {
             "domain_name": "Domain name you want (or already own)",
             "phone": "Phone / M-Pesa number",
-            "notes": "Anything else we should know?",
+            "notes": "Anything else we should know? (Please don't include passwords)",
         }
         widgets = {
             "domain_name": forms.TextInput(attrs={"placeholder": "e.g. mybusiness.co.ke"}),
@@ -71,7 +71,7 @@ class OrderForm(forms.ModelForm):
             "email": forms.EmailInput(attrs={"placeholder": "you@example.com", "autocomplete": "email"}),
             "phone": forms.TextInput(attrs={"placeholder": "07XX XXX XXX", "autocomplete": "tel"}),
             "company": forms.TextInput(attrs={"placeholder": "Business / organisation (optional)"}),
-            "notes": forms.Textarea(attrs={"rows": 4, "placeholder": "e.g. the website is already built in Python and needs hosting"}),
+            "notes": forms.Textarea(attrs={"rows": 4, "placeholder": "e.g. our emails go to customers' spam folders"}),
         }
 
     def clean_website(self):
