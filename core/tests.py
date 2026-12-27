@@ -228,9 +228,9 @@ class GetOnlineContentTests(TestCase):
 
     def test_starter_content_is_seeded_by_migrations(self):
         self.assertTrue(Service.objects.filter(slug="memorial-websites", category="online").exists())
-        self.assertEqual(Service.objects.filter(category="online").count(), 7)
+        self.assertEqual(Service.objects.filter(category="online").count(), 8)
         self.assertEqual(Service.objects.filter(category="cloud").count(), 4)
-        self.assertEqual(Package.objects.filter(category="online").count(), 7)
+        self.assertEqual(Package.objects.filter(category="online").count(), 8)
         self.assertTrue(Partner.objects.filter(slug="thales", status="planned").exists())
 
     def test_home_shows_online_services_memorial_section_and_whatsapp(self):
@@ -415,6 +415,15 @@ class OrderTests(TestCase):
         self.assertContains(page, f"?package={pkg.pk}")
         self._order(package=pkg.pk, services=["google_profile"], domain_name="")
         self.assertEqual(Order.objects.get().service_labels(), ["Google Business Profile"])
+
+    def test_cv_package_can_be_ordered_without_a_domain(self):
+        from .models import Order
+
+        pkg = Package.objects.get(name="CV & Job Applications")
+        self.assertContains(self.client.get(reverse("packages")), "CV rewritten and laid out: KES 500")
+        self.assertContains(self.client.get(reverse("services")), "CVs &amp; job applications")
+        self._order(package=pkg.pk, services=["cv"], domain_name="")
+        self.assertEqual(Order.objects.get().service_labels(), ["CV & job applications"])
 
     def test_package_link_preselects_package(self):
         pkg = Package.objects.get(name="Web Hosting")
