@@ -131,7 +131,7 @@ CONTACT_NOTIFY_EMAIL = env("CONTACT_NOTIFY_EMAIL", default="")
 # --- Nabec Networks Connection company info, used by templates via a context processor ---
 COMPANY_NAME = "Nabec Networks Connection"
 COMPANY_LOCATION = "Nairobi, Kenya"
-COMPANY_TAGLINE = "Websites, business email and backups, looked after for you"
+COMPANY_TAGLINE = "Websites, business email and backups, set up for you"
 COMPANY_EMAIL = env("CONTACT_NOTIFY_EMAIL", default="info@nabec.co.ke")
 COMPANY_PHONES = ["+254 702 857 036", "+81 70-5659-9911"]
 # WhatsApp number in international format without "+" (used for wa.me chat links).

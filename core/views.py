@@ -105,8 +105,8 @@ def contact(request):
 
             messages.success(
                 request,
-                f"Thanks for reaching out — a member of the {settings.COMPANY_NAME} team "
-                "will get back to you within one business day.",
+                f"Thanks for reaching out — {settings.COMPANY_NAME} has your message. "
+                "We aim to reply within one business day.",
             )
             return redirect("contact")
     else:

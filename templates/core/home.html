@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 
-{% block meta_description %}Domains, business email, websites and cloud backup for families, churches, schools and businesses in Kenya.{% endblock %}
+{% block meta_description %}Domains, business email, websites and Google Business Profiles for businesses, churches, schools and families in Kenya.{% endblock %}
 
 {% block content %}
 <section class="hero">
   <div class="container hero-inner">
-    <span class="eyebrow">Nairobi &middot; Websites &middot; Email &middot; Backups</span>
-    <h1>Your website, business email and backups, set up and looked after.</h1>
+    <span class="eyebrow">Nairobi &middot; Websites &middot; Email &middot; Google profiles</span>
+    <h1>Your website, business email and Google profile, set up for you.</h1>
     <p class="lead">
-      {{ COMPANY_NAME }} gets small businesses, churches, schools and families online with
-      a domain, business email and a website, keeps their files backed up, and stays
-      on hand when something needs changing.
+      {{ COMPANY_NAME }} helps small businesses, churches, schools and families get
+      online: a domain, business email, a simple website, a Google Business Profile and
+      backups for important files.
     </p>
     <div class="cta-row">
       <a class="btn btn-primary btn-lg" href="{% url 'order' %}">Order now</a>
@@ -19,8 +19,8 @@
     </div>
     <ul class="hero-points">
       <li>Registered Kenyan business</li>
-      <li>Free SSL and protection on every site</li>
-      <li>Daily backups</li>
+      <li>Price confirmed before you pay</li>
+      <li>Domains registered in your name</li>
     </ul>
   </div>
 </section>
@@ -29,7 +29,7 @@
 <section class="section">
   <div class="container">
     <span class="eyebrow eyebrow-center">Get online</span>
-    <h2 class="section-title">Everything you need to be online</h2>
+    <h2 class="section-title">What we can set up for you</h2>
     <div class="grid grid-3">
       {% for service in online_services %}
       <div class="card{% if service.slug == 'memorial-websites' %} card-highlight{% endif %}">
@@ -50,16 +50,16 @@
       <span class="eyebrow">Memorial websites</span>
       <h2>Keep their story, together</h2>
       <p>After the farewell, the memories remain with many people: children, grandchildren,
-        friends, church members. We build a private, beautiful website where invited family
+        friends, church members. We build a website where invited family
         members add stories and photographs to chapters of their loved one's life, and
         visitors leave tributes and light a candle.</p>
       <ul class="feature-list">
         <li>Life chapters: roots, family, faith, work, final years</li>
         <li>Family members add photos and stories from their phones</li>
         <li>Tributes appear only after the family approves them</li>
-        <li>Calm watercolour designs; the family chooses the colours</li>
-        <li>Private preview first, then a lasting address in their name</li>
-        <li>Every photo backed up daily</li>
+        <li>Soft designs; the family chooses the colours</li>
+        <li>Private preview first, then an address in their name</li>
+        <li>Daily backups for as long as we host the site</li>
       </ul>
       <a class="btn btn-primary" href="{% url 'contact' %}?service=memorial">Ask about a memorial site</a>
     </div>

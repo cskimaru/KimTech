@@ -155,10 +155,11 @@ class Package(TimestampedModel):
 
 class ContactMessage(TimestampedModel):
     SERVICE_CHOICES = [
+        ("google_profile", "Google Business Profile"),
         ("domain_email", "Domain & business email"),
         ("website", "Website"),
         ("memorial", "Memorial website"),
-        ("backup", "Cloud backup"),
+        ("backup", "Backup setup"),
         ("campaigns", "Email & SMS campaigns"),
         ("cloud", "Cloud & Multi-Cloud Consulting"),
         ("thales", "Thales Data Protection (DPoD / CipherTrust)"),
@@ -203,13 +204,14 @@ class Order(TimestampedModel):
     """
 
     SERVICE_CHOICES = [
+        ("google_profile", "Google Business Profile"),
         ("domain", "Domain name"),
         ("hosting", "Website hosting (cPanel)"),
         ("email", "Business email"),
         ("website", "Website design"),
         ("memorial", "Memorial website"),
         ("app_hosting", "App / cloud hosting (Python, Docker, VPS)"),
-        ("storage", "Cloud storage & backup"),
+        ("storage", "Backup setup"),
         ("campaigns", "Email & SMS campaigns"),
     ]
     STATUS_CHOICES = [
