@@ -203,6 +203,7 @@ class Order(TimestampedModel):
     """
 
     SERVICE_CHOICES = [
+        ("google_profile", "Google Business Profile"),
         ("domain", "Domain name"),
         ("hosting", "Website hosting (cPanel)"),
         ("email", "Business email"),

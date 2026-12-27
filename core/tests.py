@@ -230,7 +230,7 @@ class GetOnlineContentTests(TestCase):
         self.assertTrue(Service.objects.filter(slug="memorial-websites", category="online").exists())
         self.assertEqual(Service.objects.filter(category="online").count(), 6)
         self.assertEqual(Service.objects.filter(category="cloud").count(), 4)
-        self.assertEqual(Package.objects.filter(category="online").count(), 6)
+        self.assertEqual(Package.objects.filter(category="online").count(), 7)
         self.assertTrue(Partner.objects.filter(slug="thales", status="planned").exists())
 
     def test_home_shows_online_services_memorial_section_and_whatsapp(self):
@@ -395,6 +395,16 @@ class OrderTests(TestCase):
         self.assertEqual(self.client.get(reverse("order_detail", args=["nope"])).status_code, 404)
         self._order(website="http://spam.example")
         self.assertEqual(Order.objects.count(), 0)
+
+    def test_get_found_on_google_can_be_ordered_without_a_domain(self):
+        from .models import Order
+
+        pkg = Package.objects.get(name="Get Found on Google")
+        page = self.client.get(reverse("packages"))
+        self.assertContains(page, "KES 1,500 one-time")
+        self.assertContains(page, f"?package={pkg.pk}")
+        self._order(package=pkg.pk, services=["google_profile"], domain_name="")
+        self.assertEqual(Order.objects.get().service_labels(), ["Google Business Profile"])
 
     def test_package_link_preselects_package(self):
         pkg = Package.objects.get(name="Web Hosting")
