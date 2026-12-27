@@ -254,7 +254,7 @@ class GetOnlineContentTests(TestCase):
     def test_site_makes_no_promises_it_cannot_keep(self):
         banned = [
             "always works", "never lapses", "not spam", "nothing is lost", "renewed on time", "free ssl",
-            "every photo backed up", "bulk sms", "campaigns", "same day", "whenever you need",
+            "every photo backed up", "bulk sms", "campaigns", "same day", "whenever you need", "new, registered",
         ]  # fmt: skip
         for name in ["home", "about", "services", "packages", "contact", "order"]:
             html = self.client.get(reverse(name)).content.decode().lower()
