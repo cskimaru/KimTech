@@ -416,14 +416,10 @@ class OrderTests(TestCase):
         self._order(package=pkg.pk, services=["google_profile"], domain_name="")
         self.assertEqual(Order.objects.get().service_labels(), ["Google Business Profile"])
 
-    def test_cv_package_can_be_ordered_without_a_domain(self):
-        from .models import Order
-
-        pkg = Package.objects.get(name="CV & Job Applications")
-        self.assertContains(self.client.get(reverse("packages")), "CV rewritten and laid out: KES 500")
-        self.assertContains(self.client.get(reverse("services")), "CVs &amp; job applications")
-        self._order(package=pkg.pk, services=["cv"], domain_name="")
-        self.assertEqual(Order.objects.get().service_labels(), ["CV & job applications"])
+    def test_cv_service_is_not_offered(self):
+        for name in ["home", "services", "packages", "order", "contact", "privacy_policy"]:
+            html = self.client.get(reverse(name)).content.decode()
+            self.assertNotRegex(html, r"\bCVs?\b", name)
 
     def test_package_link_preselects_package(self):
         pkg = Package.objects.get(name="Web Hosting")

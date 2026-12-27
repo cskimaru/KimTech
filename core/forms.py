@@ -6,8 +6,8 @@ from .models import ContactMessage, Order, Package
 
 
 # Services we don't currently offer; still valid on older messages in the admin.
-HIDDEN_ORDER_SERVICES = {"campaigns"}
-HIDDEN_CONTACT_SERVICES = {"campaigns", "cloud", "thales", "emudhra", "managed", "advisory"}
+HIDDEN_ORDER_SERVICES = {"cv", "campaigns"}
+HIDDEN_CONTACT_SERVICES = {"cv", "campaigns", "cloud", "thales", "emudhra", "managed", "advisory"}
 
 
 class ContactForm(forms.ModelForm):
