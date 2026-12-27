@@ -1,8 +1,13 @@
 from django.conf import settings
 
+from .models import Partner
+
 
 def company_info(request):
+    host = settings.CANONICAL_HOST or request.get_host()
     return {
+        "CANONICAL_URL": f"{request.scheme}://{host}{request.path}",
+        "HAS_PARTNERS": Partner.objects.filter(is_published=True).exists(),
         "COMPANY_NAME": settings.COMPANY_NAME,
         "COMPANY_LOCATION": settings.COMPANY_LOCATION,
         "COMPANY_TAGLINE": settings.COMPANY_TAGLINE,

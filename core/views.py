@@ -41,8 +41,10 @@ def services(request):
 
 
 def partnerships(request):
-    context = {"partners": Partner.objects.filter(is_published=True)}
-    return render(request, "core/partnerships.html", context)
+    partners = Partner.objects.filter(is_published=True)
+    if not partners:
+        return redirect("services")  # nothing to show until a partner is published in the admin
+    return render(request, "core/partnerships.html", {"partners": partners})
 
 
 def partner_detail(request, slug):
@@ -96,7 +98,7 @@ def contact(request):
                         ),
                         from_email=settings.DEFAULT_FROM_EMAIL,
                         recipient_list=[notify_to],
-                        fail_silently=True,
+                        fail_silently=False,
                     )
                 except Exception:
                     logger.exception("Failed to send contact-form notification email")
@@ -131,7 +133,7 @@ def _notify(subject, body):
     if not notify_to:
         return
     try:
-        send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [notify_to], fail_silently=True)
+        send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [notify_to], fail_silently=False)
     except Exception:
         logger.exception("Failed to send order notification email")
 

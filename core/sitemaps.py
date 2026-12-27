@@ -9,16 +9,18 @@ class StaticViewSitemap(Sitemap):
     priority = 0.7
 
     def items(self):
-        return [
+        pages = [
             "home",
             "about",
             "services",
-            "partnerships",
             "packages",
             "contact",
             "order",
             "privacy_policy",
         ]
+        if Partner.objects.filter(is_published=True).exists():
+            pages.append("partnerships")
+        return pages
 
     def location(self, item):
         return reverse(item)

@@ -3,13 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}{{ COMPANY_NAME }} — Cloud, Multi-Cloud & Data Protection Consulting{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}{{ COMPANY_NAME }} is a Nairobi-based consulting firm delivering multi-cloud engineering and Thales data-protection solutions (DPoD, CipherTrust) to SMEs and enterprises.{% endblock %}">
+  <title>{% block title %}{{ COMPANY_NAME }} — Websites, Business Email & Backups{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{{ COMPANY_NAME }} sets up and looks after domains, business email, websites and backups for small businesses, churches, schools and families in Kenya.{% endblock %}">
+  <link rel="canonical" href="{{ CANONICAL_URL }}">
   <link rel="icon" href="{% static 'img/logo-mark.svg' %}" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{% static 'img/logo-512.png' %}">
   <meta name="theme-color" content="#0b1220">
   <meta property="og:title" content="{{ COMPANY_NAME }}">
   <meta property="og:description" content="{{ COMPANY_TAGLINE }}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ CANONICAL_URL }}">
+  <meta name="twitter:card" content="summary_large_image">
   <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/og.png' %}">
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
@@ -30,7 +34,7 @@
         {% with page=request.resolver_match.url_name %}
         <a href="{% url 'home' %}"{% if page == 'home' %} class="is-current" aria-current="page"{% endif %}>Home</a>
         <a href="{% url 'services' %}"{% if page == 'services' %} class="is-current" aria-current="page"{% endif %}>Services</a>
-        <a href="{% url 'partnerships' %}"{% if page == 'partnerships' or page == 'partner_detail' %} class="is-current" aria-current="page"{% endif %}>Partnerships</a>
+        {% if HAS_PARTNERS %}<a href="{% url 'partnerships' %}"{% if page == 'partnerships' or page == 'partner_detail' %} class="is-current" aria-current="page"{% endif %}>Partnerships</a>{% endif %}
         <a href="{% url 'packages' %}"{% if page == 'packages' %} class="is-current" aria-current="page"{% endif %}>Packages</a>
         <a href="{% url 'about' %}"{% if page == 'about' %} class="is-current" aria-current="page"{% endif %}>About</a>
         {% endwith %}
@@ -66,7 +70,7 @@
         <a href="{% url 'home' %}">Home</a>
         <a href="{% url 'about' %}">About Us</a>
         <a href="{% url 'services' %}">Services</a>
-        <a href="{% url 'partnerships' %}">Partnerships</a>
+        {% if HAS_PARTNERS %}<a href="{% url 'partnerships' %}">Partnerships</a>{% endif %}
         <a href="{% url 'packages' %}">Packages &amp; Pricing</a>
       </div>
       <div>
@@ -85,7 +89,7 @@
       </div>
     </div>
     <div class="container footer-bottom">
-      <p class="muted">&copy; {% now "Y" %} {{ COMPANY_NAME }}. All rights reserved. Thales, DPoD and CipherTrust are trademarks of Thales Group; eMudhra and emSigner are trademarks of eMudhra Limited. {{ COMPANY_NAME }} is not currently affiliated with, endorsed by, or an authorized partner of either company — see our <a href="{% url 'partnerships' %}">Partnerships</a> page for the current status of each relationship.</p>
+      <p class="muted">&copy; {% now "Y" %} {{ COMPANY_NAME }}. All rights reserved.{% if HAS_PARTNERS %} Thales, DPoD and CipherTrust are trademarks of Thales Group; eMudhra and emSigner are trademarks of eMudhra Limited. {{ COMPANY_NAME }} is not currently affiliated with, endorsed by, or an authorized partner of either company — see our <a href="{% url 'partnerships' %}">Partnerships</a> page for the current status of each relationship.{% endif %}</p>
     </div>
   </footer>
 
