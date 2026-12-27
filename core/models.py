@@ -155,6 +155,7 @@ class Package(TimestampedModel):
 
 class ContactMessage(TimestampedModel):
     SERVICE_CHOICES = [
+        ("cv", "CV & job applications"),
         ("google_profile", "Google Business Profile"),
         ("domain_email", "Domain & business email"),
         ("website", "Website"),
@@ -204,6 +205,7 @@ class Order(TimestampedModel):
     """
 
     SERVICE_CHOICES = [
+        ("cv", "CV & job applications"),
         ("google_profile", "Google Business Profile"),
         ("domain", "Domain name"),
         ("hosting", "Website hosting (cPanel)"),
