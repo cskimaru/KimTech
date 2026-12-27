@@ -6,7 +6,8 @@ from .models import ContactMessage, Order, Package
 
 
 # Services we don't currently offer; still valid on older messages in the admin.
-HIDDEN_CONTACT_SERVICES = {"cloud", "thales", "emudhra", "managed", "advisory"}
+HIDDEN_ORDER_SERVICES = {"campaigns"}
+HIDDEN_CONTACT_SERVICES = {"campaigns", "cloud", "thales", "emudhra", "managed", "advisory"}
 
 
 class ContactForm(forms.ModelForm):
@@ -45,7 +46,9 @@ DOMAIN_RE = re.compile(r"^(?=.{3,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+
 class OrderForm(forms.ModelForm):
     website = forms.CharField(required=False, widget=forms.HiddenInput())  # honeypot
     services = forms.MultipleChoiceField(
-        choices=Order.SERVICE_CHOICES, widget=forms.CheckboxSelectMultiple, label="What do you need?"
+        choices=[c for c in Order.SERVICE_CHOICES if c[0] not in HIDDEN_ORDER_SERVICES],
+        widget=forms.CheckboxSelectMultiple,
+        label="What do you need?",
     )
     package = forms.ModelChoiceField(
         queryset=Package.objects.filter(is_published=True, category="online"),

@@ -228,14 +228,14 @@ class GetOnlineContentTests(TestCase):
 
     def test_starter_content_is_seeded_by_migrations(self):
         self.assertTrue(Service.objects.filter(slug="memorial-websites", category="online").exists())
-        self.assertEqual(Service.objects.filter(category="online").count(), 6)
+        self.assertEqual(Service.objects.filter(category="online").count(), 7)
         self.assertEqual(Service.objects.filter(category="cloud").count(), 4)
         self.assertEqual(Package.objects.filter(category="online").count(), 7)
         self.assertTrue(Partner.objects.filter(slug="thales", status="planned").exists())
 
     def test_home_shows_online_services_memorial_section_and_whatsapp(self):
         response = self.client.get(reverse("home"))
-        self.assertContains(response, "Everything you need to be online")
+        self.assertContains(response, "What we can set up for you")
         self.assertContains(response, "Business email")
         self.assertContains(response, "Keep their story, together")
         self.assertContains(response, "https://wa.me/254702857036")
@@ -251,6 +251,16 @@ class GetOnlineContentTests(TestCase):
         self.assertNotContains(self.client.get("/sitemap.xml"), "partnerships")
         self.assertEqual(Partner.objects.count(), 2)
 
+    def test_site_makes_no_promises_it_cannot_keep(self):
+        banned = [
+            "always works", "never lapses", "not spam", "nothing is lost", "renewed on time", "free ssl",
+            "every photo backed up", "bulk sms", "campaigns", "same day", "whenever you need",
+        ]  # fmt: skip
+        for name in ["home", "about", "services", "packages", "contact", "order"]:
+            html = self.client.get(reverse(name)).content.decode().lower()
+            for phrase in banned:
+                self.assertNotIn(phrase, html, f"{phrase} on {name}")
+
     def test_publishing_a_partner_brings_the_section_back(self):
         Partner.objects.filter(slug="thales").update(is_published=True)
         self.assertContains(self.client.get(reverse("home")), "/partnerships/thales/")
@@ -260,7 +270,7 @@ class GetOnlineContentTests(TestCase):
         Service.objects.filter(slug="cloud-backup").update(is_published=False)
         response = self.client.get(reverse("services"))
         self.assertContains(response, "Business email")
-        self.assertNotContains(response, "Cloud backup")
+        self.assertNotContains(response, "Backup setup")
 
     def test_packages_page_shows_online_packages(self):
         response = self.client.get(reverse("packages"))

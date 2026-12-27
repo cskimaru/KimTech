@@ -10,14 +10,14 @@ def add(apps, schema_editor):
         name=NAME,
         defaults={
             "category": "online",
-            "tagline": "Help nearby customers find and message you",
+            "tagline": "Help nearby customers find you",
             "price_description": "KES 1,500 one-time",
             "features": (
                 "Google Business Profile created or tidied up\n"
-                "Phone, opening hours, location and photos added\n"
+                "Phone, opening hours and location added, with photos you send us\n"
                 "WhatsApp link customers can tap\n"
                 "Your profile stays in your own Google account\n"
-                "Google's own verification can take several days"
+                "Google decides when it is verified, which can take several days"
             ),
             "order": 0,
         },
