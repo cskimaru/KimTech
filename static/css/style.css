@@ -380,7 +380,7 @@ a:hover { text-decoration: underline; }
 .card-featured { border-color: var(--color-primary); box-shadow: 0 10px 30px -16px rgba(37, 99, 235, 0.55); }
 .feature h3, .price { color: var(--color-primary-dark); }
 
-.cta-band { background: var(--gradient-brand); }
+.section.cta-band { background: var(--gradient-brand); }
 .cta-band .btn-primary { background: #fff; color: var(--color-primary-dark); box-shadow: none; }
 
 .site-footer { background: #0b1220; }

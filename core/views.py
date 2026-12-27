@@ -41,8 +41,10 @@ def services(request):
 
 
 def partnerships(request):
-    context = {"partners": Partner.objects.filter(is_published=True)}
-    return render(request, "core/partnerships.html", context)
+    partners = Partner.objects.filter(is_published=True)
+    if not partners:
+        return redirect("services")  # nothing to show until a partner is published in the admin
+    return render(request, "core/partnerships.html", {"partners": partners})
 
 
 def partner_detail(request, slug):

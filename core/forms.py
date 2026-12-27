@@ -5,9 +5,19 @@ from django import forms
 from .models import ContactMessage, Order, Package
 
 
+# Services we don't currently offer; still valid on older messages in the admin.
+HIDDEN_CONTACT_SERVICES = {"cloud", "thales", "emudhra", "managed", "advisory"}
+
+
 class ContactForm(forms.ModelForm):
     # Honeypot field: real visitors never fill this in (hidden via CSS).
     website = forms.CharField(required=False, widget=forms.HiddenInput())
+
+    service_interest = forms.ChoiceField(
+        choices=[c for c in ContactMessage.SERVICE_CHOICES if c[0] not in HIDDEN_CONTACT_SERVICES],
+        initial="other",
+        label="Service interest",
+    )
 
     class Meta:
         model = ContactMessage
@@ -18,7 +28,7 @@ class ContactForm(forms.ModelForm):
             "company": forms.TextInput(attrs={"placeholder": "Company (optional)"}),
             "phone": forms.TextInput(attrs={"placeholder": "Phone (optional)"}),
             "message": forms.Textarea(
-                attrs={"placeholder": "Tell us about your project...", "rows": 6}
+                attrs={"placeholder": "Tell us what you need...", "rows": 6}
             ),
         }
 

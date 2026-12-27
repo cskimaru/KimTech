@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Contact — {{ COMPANY_NAME }}{% endblock %}
 
-{% block meta_description %}Contact {{ COMPANY_NAME }} in Nairobi by form, email, phone or WhatsApp about domains, websites, cloud or data protection.{% endblock %}
+{% block meta_description %}Contact {{ COMPANY_NAME }} in Nairobi by form, email, phone or WhatsApp about domains, business email, websites or backups.{% endblock %}
 
 {% block content %}
 <section class="section page-header">
   <div class="container">
     <span class="eyebrow">Contact</span>
-    <h1>Tell us what you need: getting online, cloud or data protection.</h1>
-    <p class="lead">We typically reply within one business day with a recommended engagement model.</p>
+    <h1>Tell us what you need.</h1>
+    <p class="lead">We typically reply within one business day with a suggestion and a price.</p>
   </div>
 </section>
 
@@ -46,7 +46,7 @@
       </p>
       {% if COMPANY_WHATSAPP_URL %}<p><strong>WhatsApp</strong><br><a href="{{ COMPANY_WHATSAPP_URL }}" target="_blank" rel="noopener">Chat with us on WhatsApp</a></p>{% endif %}
       <p><strong>Location</strong><br>{{ COMPANY_LOCATION }}</p>
-      <p class="muted">Prefer to see the partnership models first? Read about our <a href="{% url 'partnerships' %}">vendor partnerships</a>.</p>
+      {% if HAS_PARTNERS %}<p class="muted">Prefer to see the partnership models first? Read about our <a href="{% url 'partnerships' %}">vendor partnerships</a>.</p>{% endif %}
     </aside>
   </div>
 </section>

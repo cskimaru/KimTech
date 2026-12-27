@@ -1,18 +1,17 @@
 {% extends "base.html" %}
 {% block title %}About Us — {{ COMPANY_NAME }}{% endblock %}
 
-{% block meta_description %}{{ COMPANY_NAME }} is a Nairobi-based technology consulting firm helping small and medium businesses adopt cloud securely.{% endblock %}
+{% block meta_description %}{{ COMPANY_NAME }} is a Nairobi-based business that sets up and looks after websites, business email and backups.{% endblock %}
 
 {% block content %}
 <section class="section page-header">
   <div class="container">
     <span class="eyebrow">About Us</span>
-    <h1>Built in Nairobi, for businesses scaling across clouds.</h1>
+    <h1>Technology help for small organisations, from Nairobi.</h1>
     <p class="lead">
-      {{ COMPANY_NAME }} is a Nairobi-based technology consulting firm. We help small and
-      medium enterprises, and the vendors who serve them, adopt cloud and multi-cloud
-      infrastructure with the same security discipline as much larger organizations —
-      without the capital outlay that used to make that impossible.
+      {{ COMPANY_NAME }} is a new, registered Kenyan business. We set up websites, business
+      email and backups for shops, churches, schools, professionals and families, and look
+      after them so you can get on with your work.
     </p>
   </div>
 </section>
@@ -20,21 +19,19 @@
 <section class="section">
   <div class="container grid grid-2">
     <div>
-      <h2>Our mission</h2>
+      <h2>Why we started</h2>
       <p>
-        Cloud adoption in East Africa is accelerating faster than most SMEs' ability to secure
-        it. We close that gap: designing multi-cloud architectures that are cost-efficient,
-        resilient, and protected by enterprise-grade encryption and key management from day one.
+        Many small organisations run on a personal email address and one laptop with no
+        backup. A proper web address, professional email and safe copies of your files
+        should be simple and affordable, and that's what we offer.
       </p>
     </div>
     <div>
       <h2>How we work</h2>
       <p>
-        We combine hands-on cloud engineering with a growing set of
-        <a href="{% url 'partnerships' %}">vendor partnerships we're building out</a> —
-        starting with data protection platforms like Thales Data Protection on Demand
-        (DPoD) and CipherTrust — aimed at giving clients access to enterprise-grade
-        platforms without needing an in-house security team or on-premises hardware.
+        We listen first, suggest the simplest setup that does the job, and confirm the
+        price before you pay. When it's ready we show you how to use it, and we're a
+        WhatsApp message away afterwards.
       </p>
     </div>
   </div>
@@ -42,19 +39,19 @@
 
 <section class="section section-alt">
   <div class="container">
-    <h2 class="section-title">What sets us apart</h2>
+    <h2 class="section-title">What you can expect</h2>
     <div class="grid grid-3">
       <div class="feature">
-        <h3>Vendor-neutral cloud advice</h3>
-        <p>We design for AWS, Azure and GCP based on your workloads and budget — not a single vendor's incentives.</p>
+        <h3>It belongs to you</h3>
+        <p>Your domain is registered in your name, not ours.</p>
       </div>
       <div class="feature">
-        <h3>Deep focus on data protection</h3>
-        <p>We're building specialist depth in cloud HSMs, key management and digital-signature platforms — not treating security as an afterthought to cloud migration.</p>
+        <h3>Clear prices</h3>
+        <p>You know the total, and what renewal costs, before you pay.</p>
       </div>
       <div class="feature">
-        <h3>Pay-as-you-grow pricing</h3>
-        <p>From project-based advisory to fully managed subscriptions, our engagement models scale with your business.</p>
+        <h3>Plain language</h3>
+        <p>We explain what you're getting without the jargon.</p>
       </div>
     </div>
   </div>
@@ -62,7 +59,7 @@
 
 <section class="section text-center">
   <div class="container">
-    <h2>Let's talk about your cloud and data protection roadmap.</h2>
+    <h2>Tell us what you'd like to get online.</h2>
     <a class="btn btn-primary btn-lg" href="{% url 'contact' %}">Contact {{ COMPANY_NAME }}</a>
   </div>
 </section>

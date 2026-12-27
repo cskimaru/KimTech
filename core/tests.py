@@ -53,6 +53,7 @@ class PublicPagesTests(TestCase):
     def test_old_thales_partnership_url_redirects(self):
         # The starter content already includes Thales; create it only if it's missing.
         Partner.objects.get_or_create(slug="thales", defaults={"name": "Thales", "one_liner": "x", "about": "x"})
+        Partner.objects.filter(slug="thales").update(is_published=True)
         response = self.client.get("/thales-partnership/")
         self.assertRedirects(response, reverse("partner_detail", args=["thales"]), status_code=301)
 
@@ -105,8 +106,8 @@ class ContactFormTests(TestCase):
                 "email": "jane@example.com",
                 "company": "Example Co",
                 "phone": "",
-                "service_interest": "thales",
-                "message": "We need help with DPoD.",
+                "service_interest": "website",
+                "message": "We need a website.",
                 "website": "",
             },
         )
@@ -145,7 +146,7 @@ class ContactFormTests(TestCase):
                     "name": "Jane Doe",
                     "email": "jane@example.com",
                     "message": "Need a quote.",
-                    "service_interest": "cloud",
+                    "service_interest": "backup",
                     "website": "",
                 },
             )
@@ -227,13 +228,28 @@ class GetOnlineContentTests(TestCase):
         self.assertEqual(Package.objects.filter(category="online").count(), 6)
         self.assertTrue(Partner.objects.filter(slug="thales", status="planned").exists())
 
-    def test_home_shows_both_groups_memorial_section_and_whatsapp(self):
+    def test_home_shows_online_services_memorial_section_and_whatsapp(self):
         response = self.client.get(reverse("home"))
         self.assertContains(response, "Everything you need to be online")
         self.assertContains(response, "Business email")
         self.assertContains(response, "Keep their story, together")
-        self.assertContains(response, "Cloud &amp; Multi-Cloud Consulting")
         self.assertContains(response, "https://wa.me/254702857036")
+
+    def test_vendor_and_cloud_consulting_offers_are_hidden_but_kept(self):
+        pages = ["home", "about", "services", "packages", "contact", "order", "privacy_policy"]
+        for name in pages:
+            html = self.client.get(reverse(name)).content.decode().lower()
+            for word in ["thales", "emudhra", "multi-cloud", "ciphertrust", "/partnerships/"]:
+                self.assertNotIn(word, html, f"{word} on {name}")
+        self.assertRedirects(self.client.get(reverse("partnerships")), reverse("services"))
+        self.assertEqual(self.client.get(reverse("partner_detail", args=["thales"])).status_code, 404)
+        self.assertNotContains(self.client.get("/sitemap.xml"), "partnerships")
+        self.assertEqual(Partner.objects.count(), 2)
+
+    def test_publishing_a_partner_brings_the_section_back(self):
+        Partner.objects.filter(slug="thales").update(is_published=True)
+        self.assertContains(self.client.get(reverse("home")), "/partnerships/thales/")
+        self.assertContains(self.client.get("/sitemap.xml"), "/partnerships/")
 
     def test_unpublished_online_service_is_hidden(self):
         Service.objects.filter(slug="cloud-backup").update(is_published=False)
@@ -241,10 +257,9 @@ class GetOnlineContentTests(TestCase):
         self.assertContains(response, "Business email")
         self.assertNotContains(response, "Cloud backup")
 
-    def test_packages_page_groups_online_and_cloud_packages(self):
+    def test_packages_page_shows_online_packages(self):
         response = self.client.get(reverse("packages"))
         self.assertContains(response, "Memorial Website")
-        self.assertContains(response, "Multi-Cloud Key Protection")
 
     def test_contact_link_preselects_the_service(self):
         response = self.client.get(reverse("contact") + "?service=memorial")
@@ -331,6 +346,10 @@ class OrderTests(TestCase):
         page = self.client.get(reverse("order_detail", args=[o.token]))
         self.assertContains(page, o.reference)
         self.assertContains(page, "1790136")
+        self.assertContains(page, "Please wait before paying.")
+        Order.objects.update(amount_quoted=3500)
+        page = self.client.get(reverse("order_detail", args=[o.token]))
+        self.assertNotContains(page, "Please wait before paying.")
         self.assertEqual(page["X-Robots-Tag"], "noindex, nofollow")
         self.assertIn(o.reference, mail.outbox[0].subject)
 

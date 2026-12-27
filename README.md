@@ -1,22 +1,21 @@
 # Nabec Networks Connection — Website
 
-Django site for **Nabec Networks Connection**, a Nairobi-based cloud and
-multi-cloud consulting business (registered business name, owner Catherine
-Chemtai Naibei; Business No. BN-79S6KEBZ). The site also documents vendor
-partnerships Nabec Networks Connection is working to establish (currently
-Thales and eMudhra) — **none of these partnerships are formalized yet**; the
-site labels them explicitly as planned/not-yet-formalized and this must stay
-accurate as the business develops. Only flip a `Partner`'s `status` to
-`active` in the admin once there is an actual signed, certified or contracted
-relationship with that vendor.
+Django site for **Nabec Networks Connection**, a Nairobi-based business that sets up
+and looks after websites, business email and backups (registered business name, owner Catherine
+Chemtai Naibei; Business No. BN-79S6KEBZ).
+
+Vendor partnerships (Thales, eMudhra) and cloud consulting are **hidden**: migration
+`0006` unpublished them because the business doesn't offer them yet. Their text is kept
+in the admin. Only publish a `Partner` again, or set its `status` to `active`, once there
+is an actual signed, certified or contracted relationship with that vendor.
 
 ## Pages
 
-- **Home** — overview of services and planned partnerships
+- **Home** — what we offer, memorial websites and how to order
 - **About** — company background and mission
-- **Services** — cloud/multi-cloud consulting, data protection, managed security, advisory
-- **Partnerships** — a hub listing each vendor Nabec Networks Connection is pursuing a partnership with, plus a detail page per vendor (engagement models, benefits, packages) that clearly flags "not yet formalized" status until it's real
-- **Packages & Pricing** — packaged SME offerings across all vendors
+- **Services** — domains, email, websites, memorial websites, backup, campaigns
+- **Partnerships** — hidden until a partner is published; a hub listing each vendor Nabec Networks Connection is pursuing a partnership with, plus a detail page per vendor (engagement models, benefits, packages) that clearly flags "not yet formalized" status until it's real
+- **Packages & Pricing** — starting prices for each offer
 - **Contact** — a working contact form (saved to the database + optional email notification, with spam honeypot protection)
 - **Privacy Policy**
 

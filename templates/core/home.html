@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 
-{% block meta_description %}Domains, business email, websites and cloud backup for families, churches, schools and businesses in Kenya, plus multi-cloud and data protection consulting.{% endblock %}
+{% block meta_description %}Domains, business email, websites and cloud backup for families, churches, schools and businesses in Kenya.{% endblock %}
 
 {% block content %}
 <section class="hero">
   <div class="container hero-inner">
-    <span class="eyebrow">Nairobi &middot; Get online &middot; Cloud &amp; Data Protection</span>
-    <h1>From your first domain to multi-cloud security, connected and protected.</h1>
+    <span class="eyebrow">Nairobi &middot; Websites &middot; Email &middot; Backups</span>
+    <h1>Your website, business email and backups, set up and looked after.</h1>
     <p class="lead">
-      {{ COMPANY_NAME }} gets families, churches, schools and businesses online with domains,
-      business email, websites and safe cloud backup, and helps SMEs and enterprises across
-      East Africa design, secure and run workloads across AWS, Azure and GCP.
+      {{ COMPANY_NAME }} gets small businesses, churches, schools and families online with
+      a domain, business email and a website, keeps their files backed up, and stays
+      on hand when something needs changing.
     </p>
     <div class="cta-row">
-      <a class="btn btn-primary btn-lg" href="{% url 'order' %}">Order domain &amp; hosting</a>
+      <a class="btn btn-primary btn-lg" href="{% url 'order' %}">Order now</a>
       <a class="btn btn-outline btn-lg" href="{% url 'contact' %}">Book a free consultation</a>
       {% if COMPANY_WHATSAPP_URL %}<a class="btn btn-outline btn-lg" href="{{ COMPANY_WHATSAPP_URL }}" target="_blank" rel="noopener">Chat on WhatsApp</a>{% endif %}
     </div>
@@ -76,6 +76,7 @@
 </section>
 {% endif %}
 
+{% if services %}
 <section class="section section-dark">
   <div class="container">
     <span class="eyebrow eyebrow-center">Cloud &amp; data protection</span>
@@ -87,33 +88,15 @@
         <h3>{{ service.title }}</h3>
         <p>{{ service.summary }}</p>
       </div>
-      {% empty %}
-      <div class="card">
-        <div class="card-icon">☁</div>
-        <h3>Cloud &amp; Multi-Cloud Consulting</h3>
-        <p>Architecture, migration and cost optimization across AWS, Azure and GCP.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">🔐</div>
-        <h3>Thales Data Protection</h3>
-        <p>DPoD, CipherTrust Manager and CCKM &mdash; deployed as a managed service.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">🛡</div>
-        <h3>Managed Security Services</h3>
-        <p>Ongoing key orchestration, monitoring and compliance oversight.</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">📋</div>
-        <h3>Security &amp; Compliance Advisory</h3>
-        <p>Independent guidance on data protection strategy and audit readiness.</p>
-      </div>
       {% endfor %}
     </div>
     <p class="text-center"><a class="btn btn-outline" href="{% url 'services' %}">See all services</a></p>
   </div>
 </section>
 
+{% endif %}
+
+{% if partners %}
 <section class="section section-alt">
   <div class="container">
     <h2 class="section-title">Partnerships we're building</h2>
@@ -132,21 +115,18 @@
         <p>{{ partner.one_liner }}</p>
         <span class="link-arrow">See details &rarr;</span>
       </a>
-      {% empty %}
-      <div class="card card-lg">
-        <h3>Thales</h3>
-        <p>Data Protection on Demand (DPoD) and CipherTrust — a partnership we're working to establish.</p>
-      </div>
       {% endfor %}
     </div>
     <p class="text-center"><a class="btn btn-outline" href="{% url 'partnerships' %}">See all partnerships</a></p>
   </div>
 </section>
 
+{% endif %}
+
 <section class="section cta-band">
   <div class="container text-center">
-    <h2>Ready to protect your cloud keys and digital identity?</h2>
-    <p class="lead">Tell us about your environment and we'll recommend the right engagement model.</p>
+    <h2>Ready to get online?</h2>
+    <p class="lead">Tell us what you do and what you need. We'll suggest the simplest setup and give you a price first.</p>
     <a class="btn btn-primary btn-lg" href="{% url 'contact' %}">Talk to {{ COMPANY_NAME }}</a>
   </div>
 </section>
