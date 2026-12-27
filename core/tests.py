@@ -228,9 +228,9 @@ class GetOnlineContentTests(TestCase):
 
     def test_starter_content_is_seeded_by_migrations(self):
         self.assertTrue(Service.objects.filter(slug="memorial-websites", category="online").exists())
-        self.assertEqual(Service.objects.filter(category="online").count(), 8)
+        self.assertEqual(Service.objects.filter(category="online").count(), 9)
         self.assertEqual(Service.objects.filter(category="cloud").count(), 4)
-        self.assertEqual(Package.objects.filter(category="online").count(), 8)
+        self.assertEqual(Package.objects.filter(category="online").count(), 9)
         self.assertTrue(Partner.objects.filter(slug="thales", status="planned").exists())
 
     def test_home_shows_online_services_memorial_section_and_whatsapp(self):
@@ -415,6 +415,15 @@ class OrderTests(TestCase):
         self.assertContains(page, f"?package={pkg.pk}")
         self._order(package=pkg.pk, services=["google_profile"], domain_name="")
         self.assertEqual(Order.objects.get().service_labels(), ["Google Business Profile"])
+
+    def test_website_fix_can_be_ordered_without_a_domain(self):
+        from .models import Order
+
+        pkg = Package.objects.get(name="Website & Email Fixes")
+        self.assertContains(self.client.get(reverse("packages")), "From KES 2,500 per fix")
+        self.assertContains(self.client.get(reverse("services")), "Website &amp; Email Fixes")
+        self._order(package=pkg.pk, services=["fixes"], domain_name="")
+        self.assertEqual(Order.objects.get().service_labels(), ["Website or email fix"])
 
     def test_cv_service_is_not_offered(self):
         for name in ["home", "services", "packages", "order", "contact", "privacy_policy"]:
