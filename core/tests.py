@@ -89,6 +89,11 @@ class PublicPagesTests(TestCase):
     def test_privacy_policy_covers_orders(self):
         self.assertContains(self.client.get(reverse("privacy_policy")), "M-Pesa confirmation")
 
+    def test_privacy_policy_names_the_services_that_receive_visit_data(self):
+        response = self.client.get(reverse("privacy_policy"))
+        for name in ["Render", "Cloudflare", "ora.ai"]:
+            self.assertContains(response, name)
+
     def test_404_uses_custom_template(self):
         response = self.client.get("/this-page-does-not-exist/")
         self.assertEqual(response.status_code, 404)
