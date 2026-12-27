@@ -96,7 +96,7 @@ def contact(request):
                         ),
                         from_email=settings.DEFAULT_FROM_EMAIL,
                         recipient_list=[notify_to],
-                        fail_silently=True,
+                        fail_silently=False,
                     )
                 except Exception:
                     logger.exception("Failed to send contact-form notification email")
@@ -131,7 +131,7 @@ def _notify(subject, body):
     if not notify_to:
         return
     try:
-        send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [notify_to], fail_silently=True)
+        send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [notify_to], fail_silently=False)
     except Exception:
         logger.exception("Failed to send order notification email")
 

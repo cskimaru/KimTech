@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Packages &amp; Pricing — {{ COMPANY_NAME }}{% endblock %}
 
+{% block meta_description %}Prices for domains, web hosting, business email, websites and memorial websites, plus cloud security packages, from {{ COMPANY_NAME }}.{% endblock %}
+
 {% block content %}
 <section class="section page-header">
   <div class="container">
@@ -42,7 +44,7 @@
       {% for package in packages %}
       <div class="card card-lg {% if package.is_featured %}card-featured{% endif %}">
         {% if package.is_featured %}<span class="badge">Most popular</span>{% endif %}
-        <h2>{{ package.name }}</h2>
+        <h3>{{ package.name }}</h3>
         {% if package.tagline %}<p class="muted">{{ package.tagline }}</p>{% endif %}
         <p class="price">{{ package.price_description }}</p>
         <ul class="feature-list">
@@ -54,7 +56,7 @@
       </div>
       {% empty %}
       <div class="card card-lg">
-        <h2>Cloud Key Audit</h2>
+        <h3>Cloud Key Audit</h3>
         <p class="muted">A fixed-scope starting point</p>
         <p class="price">From KES 80,000 (one-time)</p>
         <ul class="feature-list">
@@ -66,7 +68,7 @@
       </div>
       <div class="card card-lg card-featured">
         <span class="badge">Most popular</span>
-        <h2>Multi-Cloud Key Protection</h2>
+        <h3>Multi-Cloud Key Protection</h3>
         <p class="muted">DPoD deployment + BYOK + oversight</p>
         <p class="price">From KES 180,000/month</p>
         <ul class="feature-list">
@@ -78,7 +80,7 @@
         <a class="btn btn-primary" href="{% url 'contact' %}">Enquire</a>
       </div>
       <div class="card card-lg">
-        <h2>Managed Oversight Retainer</h2>
+        <h3>Managed Oversight Retainer</h3>
         <p class="muted">For clients who contract Thales directly</p>
         <p class="price">Custom quote</p>
         <ul class="feature-list">

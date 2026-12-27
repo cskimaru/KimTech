@@ -2,7 +2,9 @@ from django.conf import settings
 
 
 def company_info(request):
+    host = settings.CANONICAL_HOST or request.get_host()
     return {
+        "CANONICAL_URL": f"{request.scheme}://{host}{request.path}",
         "COMPANY_NAME": settings.COMPANY_NAME,
         "COMPANY_LOCATION": settings.COMPANY_LOCATION,
         "COMPANY_TAGLINE": settings.COMPANY_TAGLINE,

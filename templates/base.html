@@ -5,11 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}{{ COMPANY_NAME }} — Cloud, Multi-Cloud & Data Protection Consulting{% endblock %}</title>
   <meta name="description" content="{% block meta_description %}{{ COMPANY_NAME }} is a Nairobi-based consulting firm delivering multi-cloud engineering and Thales data-protection solutions (DPoD, CipherTrust) to SMEs and enterprises.{% endblock %}">
+  <link rel="canonical" href="{{ CANONICAL_URL }}">
   <link rel="icon" href="{% static 'img/logo-mark.svg' %}" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{% static 'img/logo-512.png' %}">
   <meta name="theme-color" content="#0b1220">
   <meta property="og:title" content="{{ COMPANY_NAME }}">
   <meta property="og:description" content="{{ COMPANY_TAGLINE }}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{ CANONICAL_URL }}">
+  <meta name="twitter:card" content="summary_large_image">
   <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/og.png' %}">
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>

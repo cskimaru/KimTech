@@ -3,15 +3,16 @@
 ## Scope
 
 This repository runs the Nabec Networks Connection marketing/lead-generation
-website: public pages, a contact form, and a Django admin for managing
-content. **It does not process payments or handle card data** — if that
+website: public pages, a contact form, an order form, and a Django admin for
+managing content and orders. Customers pay by M-Pesa outside the site and enter
+their confirmation code on a private order page. **The site does not process
+payments or handle card data** — if that
 changes, this policy and the site's threat model both need to be revisited
 before launch, not after.
 
 ## Reporting a vulnerability
 
-If you find a security issue, please email **info@nabec.co.ke**
-(placeholder — update once a real address exists) with details and, if
+If you find a security issue, please email **info@nabec.co.ke** with details and, if
 possible, steps to reproduce. Please do not open a public GitHub issue for
 suspected vulnerabilities.
 

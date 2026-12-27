@@ -74,6 +74,20 @@ class PublicPagesTests(TestCase):
         )
         self.assertEqual(self.client.get("/robots.txt").status_code, 200)
 
+    @override_settings(ALLOWED_HOSTS=["nabec.co.ke"])
+    def test_sitemap_uses_the_real_domain(self):
+        response = self.client.get("/sitemap.xml", HTTP_HOST="nabec.co.ke")
+        self.assertContains(response, "://nabec.co.ke/packages/")
+        self.assertNotContains(response, "example.com")
+
+    def test_canonical_link_ignores_query_string(self):
+        with self.settings(CANONICAL_HOST="testserver"):
+            response = self.client.get(reverse("contact") + "?service=memorial")
+        self.assertContains(response, '<link rel="canonical" href="http://testserver/contact/">')
+
+    def test_privacy_policy_covers_orders(self):
+        self.assertContains(self.client.get(reverse("privacy_policy")), "M-Pesa confirmation")
+
     def test_404_uses_custom_template(self):
         response = self.client.get("/this-page-does-not-exist/")
         self.assertEqual(response.status_code, 404)
@@ -319,6 +333,18 @@ class OrderTests(TestCase):
         self.assertContains(page, "1790136")
         self.assertEqual(page["X-Robots-Tag"], "noindex, nofollow")
         self.assertIn(o.reference, mail.outbox[0].subject)
+
+    def test_order_survives_and_logs_a_mail_failure(self):
+        from unittest import mock
+
+        from .models import Order
+
+        with self.settings(CONTACT_NOTIFY_EMAIL="info@nabec.co.ke"):
+            with mock.patch("core.views.send_mail", side_effect=OSError("mail server down")) as send:
+                with self.assertLogs("core.views", level="ERROR"):
+                    response = self._order()
+        self.assertFalse(send.call_args.kwargs["fail_silently"])
+        self.assertRedirects(response, reverse("order_detail", args=[Order.objects.get().token]))
 
     def test_payment_code_is_recorded(self):
         from .models import Order
