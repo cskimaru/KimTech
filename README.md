@@ -96,9 +96,11 @@ both accounts yourself; nobody else can do that step for you.
    - `ALLOWED_HOSTS` — your Render URL once assigned, e.g. `nabec-networks-connection.onrender.com` (comma-separate if you add a custom domain later)
    - `CSRF_TRUSTED_ORIGINS` — `https://nabec-networks-connection.onrender.com` (same, with `https://`)
    - `DATABASE_URL` — the Neon connection string from step 1
-   - `CONTACT_NOTIFY_EMAIL`, and the `EMAIL_*` vars if you want contact-form
-     email notifications (leave blank to skip email; submissions are always
-     saved to the database and visible in `/admin/` either way)
+   - `CONTACT_NOTIFY_EMAIL` — where order and enquiry notifications go
+     (`info@nabec.co.ke` if left blank), and the `EMAIL_*` vars for the mail
+     service that sends them. Keep `EMAIL_PORT` at `2525`: Render's free plan
+     blocks 25, 465 and 587. Orders and enquiries are always saved and visible
+     in `/admin/`; if an email can't be sent, the reason is in the Render logs.
    `SECRET_KEY` is generated for you automatically.
 4. Render builds and deploys automatically on every push to `main`. The free plan
    has no Shell, so the admin account is created on start-up instead: in the service's
