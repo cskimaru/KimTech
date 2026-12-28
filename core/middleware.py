@@ -1,3 +1,5 @@
+import ipaddress
+
 from django.conf import settings
 from django.core.cache import cache
 from django.http import HttpResponse, HttpResponsePermanentRedirect
@@ -6,16 +8,58 @@ from django.urls import NoReverseMatch, reverse
 ADMIN_LOGIN_MAX_ATTEMPTS = 10
 ADMIN_LOGIN_WINDOW_SECONDS = 15 * 60
 
+# The address Cloudflare reports for requests made by a Worker to another zone:
+# https://developers.cloudflare.com/fundamentals/reference/http-headers/
+CLOUDFLARE_WORKER_IP = ipaddress.ip_address("2a06:98c0:3600::103")
+
 
 def admin_login_throttle_key(ip_address):
     return f"admin-login-failures:{ip_address}"
 
 
+def _parse_ip(value):
+    try:
+        return ipaddress.ip_address(value.strip())
+    except ValueError:
+        return None
+
+
+def _visitor_behind_worker(request, worker_ip):
+    """The site's own Cloudflare Worker may reach Render from an address shared by
+    every Worker. Each Cloudflare hop appends the address that connected to it, so
+    the entry just before the Worker's own is the visitor. Anything a visitor makes
+    up lands further left and is never read."""
+    forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    hops = [_parse_ip(hop) for hop in forwarded_for.split(",")]
+    for position in range(len(hops) - 1, 0, -1):
+        if hops[position] == worker_ip:
+            return hops[position - 1]
+    return None
+
+
 def get_client_ip(request):
-    forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
-    if forwarded_for:
-        return forwarded_for.split(",")[0].strip()
-    return request.META.get("REMOTE_ADDR", "unknown")
+    """The visitor's address, for rate limiting.
+
+    The start of X-Forwarded-For is whatever the visitor sent, so it can't be
+    trusted. On Render every request passes through Cloudflare, which sets
+    CF-Connecting-IP itself. Elsewhere (TRUST_CLOUDFLARE_HEADERS off) that header
+    could be forged too, so only the connecting address is used.
+
+    IPv6 visitors are grouped by /64 network, because one connection usually
+    controls a whole /64 and could otherwise switch address for every attempt.
+    """
+    ip = None
+    if settings.TRUST_CLOUDFLARE_HEADERS:
+        ip = _parse_ip(request.META.get("HTTP_CF_CONNECTING_IP", ""))
+        if ip == CLOUDFLARE_WORKER_IP:
+            ip = _visitor_behind_worker(request, ip) or ip
+    if ip is None:
+        ip = _parse_ip(request.META.get("REMOTE_ADDR", ""))
+    if ip is None:
+        return "unknown"
+    if ip.version == 6:
+        return str(ipaddress.ip_network((int(ip), 64), strict=False))
+    return str(ip)
 
 
 class SecurityHeadersMiddleware:

@@ -1,11 +1,13 @@
 from django.core import mail
 from django.core.cache import cache
-from django.test import TestCase, override_settings
+from django.test import RequestFactory, SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
 from .middleware import (
     ADMIN_LOGIN_MAX_ATTEMPTS,
+    CLOUDFLARE_WORKER_IP,
     admin_login_throttle_key,
+    get_client_ip,
 )
 from .models import ContactMessage, EngagementModel, Package, Partner, Service
 
@@ -209,6 +211,76 @@ class AdminLoginThrottleTests(TestCase):
 
         response = self.client.post(login_url, {"username": "nope", "password": "wrong"})
         self.assertEqual(response.status_code, 429)
+
+
+    def _attempts(self, count, headers_for):
+        login_url = reverse("admin:login")
+        for n in range(count):
+            response = self.client.post(
+                login_url, {"username": "nope", "password": "wrong"}, **headers_for(n)
+            )
+        return response
+
+    @override_settings(TRUST_CLOUDFLARE_HEADERS=True)
+    def test_changing_x_forwarded_for_does_not_avoid_the_block(self):
+        response = self._attempts(
+            ADMIN_LOGIN_MAX_ATTEMPTS + 1,
+            lambda n: {
+                "HTTP_X_FORWARDED_FOR": f"198.51.100.{n}, 203.0.113.7, 172.71.0.1, 10.0.0.{n}",
+                "HTTP_CF_CONNECTING_IP": "203.0.113.7",
+                "REMOTE_ADDR": f"10.0.0.{n}",
+            },
+        )
+        self.assertEqual(response.status_code, 429)
+
+    @override_settings(TRUST_CLOUDFLARE_HEADERS=True)
+    def test_block_does_not_affect_other_visitors(self):
+        self._attempts(ADMIN_LOGIN_MAX_ATTEMPTS + 1, lambda n: {"HTTP_CF_CONNECTING_IP": "203.0.113.7"})
+        response = self._attempts(1, lambda n: {"HTTP_CF_CONNECTING_IP": "203.0.113.8"})
+        self.assertEqual(response.status_code, 200)
+
+    @override_settings(TRUST_CLOUDFLARE_HEADERS=False)
+    def test_forged_cloudflare_header_does_not_avoid_the_block_elsewhere(self):
+        response = self._attempts(
+            ADMIN_LOGIN_MAX_ATTEMPTS + 1,
+            lambda n: {"HTTP_CF_CONNECTING_IP": f"198.51.100.{n}", "HTTP_X_FORWARDED_FOR": f"198.51.100.{n}"},
+        )
+        self.assertEqual(response.status_code, 429)
+
+
+@override_settings(TRUST_CLOUDFLARE_HEADERS=True)
+class ClientIpTests(SimpleTestCase):
+    def _ip(self, **headers):
+        return get_client_ip(RequestFactory().get("/", **{"REMOTE_ADDR": "10.0.0.1", **headers}))
+
+    def test_missing_or_invalid_header_falls_back_to_the_connection(self):
+        self.assertEqual(self._ip(HTTP_X_FORWARDED_FOR="198.51.100.1"), "10.0.0.1")
+        self.assertEqual(self._ip(HTTP_CF_CONNECTING_IP="not-an-address"), "10.0.0.1")
+        self.assertEqual(self._ip(REMOTE_ADDR=""), "unknown")
+
+    def test_ipv6_addresses_in_one_network_count_as_one_visitor(self):
+        first = self._ip(HTTP_CF_CONNECTING_IP="2001:db8:1:2::1")
+        self.assertEqual(first, self._ip(HTTP_CF_CONNECTING_IP="2001:db8:1:2:ffff::9"))
+        self.assertNotEqual(first, self._ip(HTTP_CF_CONNECTING_IP="2001:db8:1:3::1"))
+
+    def test_visitor_is_found_behind_our_worker(self):
+        worker = str(CLOUDFLARE_WORKER_IP)
+        for forged in ["", "198.51.100.1, ", f"198.51.100.1, {worker}, "]:
+            with self.subTest(forged=forged):
+                ip = self._ip(
+                    HTTP_CF_CONNECTING_IP=worker,
+                    HTTP_X_FORWARDED_FOR=f"{forged}203.0.113.7, {worker}, 10.0.0.1",
+                )
+                self.assertEqual(ip, "203.0.113.7")
+
+    def test_someone_elses_worker_cannot_choose_its_address(self):
+        worker = str(CLOUDFLARE_WORKER_IP)
+        shared = self._ip(HTTP_CF_CONNECTING_IP=worker)
+        ip = self._ip(
+            HTTP_CF_CONNECTING_IP=worker,
+            HTTP_X_FORWARDED_FOR=f"198.51.100.1, {worker}, {worker}, 10.0.0.1",
+        )
+        self.assertEqual(ip, shared)
 
 
 class SecurityHeadersTests(TestCase):
