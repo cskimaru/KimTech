@@ -21,6 +21,13 @@ ADMIN_URL = env("ADMIN_URL", default="admin")
 # www) are permanently redirected there. Leave empty to serve every allowed host as is.
 CANONICAL_HOST = env("CANONICAL_HOST", default="")
 
+# Believe Cloudflare's CF-Connecting-IP header when working out a visitor's address for
+# the login and form limits. Only safe where every request passes through Cloudflare, as
+# on Render (which sets RENDER=true itself). Anywhere else a visitor could forge it.
+TRUST_CLOUDFLARE_HEADERS = env.bool(
+    "TRUST_CLOUDFLARE_HEADERS", default=env.bool("RENDER", default=False)
+)
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",

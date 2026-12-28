@@ -23,7 +23,11 @@ suspected vulnerabilities.
 - A strict Content-Security-Policy and Permissions-Policy on public pages
   (`core/middleware.py`)
 - Rate limiting on the contact form and a login-failure throttle on the
-  admin login, both IP-based (`core/views.py`, `core/middleware.py`)
+  admin login, both IP-based (`core/views.py`, `core/middleware.py`). On Render
+  the address comes from Cloudflare's `CF-Connecting-IP`, not from the start of
+  `X-Forwarded-For`, which a visitor can forge. On a host that isn't behind
+  Cloudflare, leave `TRUST_CLOUDFLARE_HEADERS` off; behind any other proxy,
+  visitors then share one limit until `get_client_ip` is taught about that proxy
 - Dependency vulnerability scanning (`pip-audit`) and static security
   analysis (`bandit`) on every push/PR, plus Django's own
   `manage.py check --deploy` checklist (`.github/workflows/ci.yml`)
