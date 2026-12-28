@@ -159,6 +159,52 @@ class ContactFormTests(TestCase):
         self.assertIn("ops@beka.co.ke", mail.outbox[0].to)
 
 
+    def test_message_is_kept_when_the_mail_server_is_down(self):
+        from unittest import mock
+
+        with mock.patch("core.views.send_mail", side_effect=OSError("mail server down")):
+            with self.assertLogs("core.views", level="ERROR"):
+                response = self.client.post(
+                    reverse("contact"),
+                    {"name": "Jane", "email": "jane@example.com", "message": "Hi",
+                     "service_interest": "backup", "website": ""},
+                )  # fmt: skip
+        self.assertRedirects(response, reverse("contact"))
+        self.assertEqual(ContactMessage.objects.count(), 1)
+
+
+class EmailSettingsTests(TestCase):
+    def _production_settings(self, **env):
+        """Load the production settings in a fresh process, as the host does."""
+        import json
+        import os
+        import subprocess
+        import sys
+
+        code = (
+            "import json; from django.conf import settings as s;"
+            "print(json.dumps([s.EMAIL_PORT, s.CONTACT_NOTIFY_EMAIL, s.COMPANY_EMAIL, s.DEFAULT_FROM_EMAIL]))"
+        )
+        base = {k: v for k, v in os.environ.items() if k not in ("EMAIL_PORT", "CONTACT_NOTIFY_EMAIL")}
+        base.update(DJANGO_SETTINGS_MODULE="config.settings.prod", SECRET_KEY="test", ALLOWED_HOSTS="x", **env)
+        return json.loads(subprocess.check_output([sys.executable, "-c", code], env=base))
+
+    def test_blank_addresses_fall_back_to_the_business_inbox(self):
+        port, notify, shown, sender = self._production_settings(CONTACT_NOTIFY_EMAIL="", DEFAULT_FROM_EMAIL="")
+        self.assertEqual((notify, shown), ("info@nabec.co.ke", "info@nabec.co.ke"))
+        self.assertIn("info@nabec.co.ke", sender)
+        self.assertNotIn(port, (25, 465, 587))  # blocked on Render's free plan
+
+    def test_blueprint_uses_a_port_the_free_plan_allows(self):
+        import re
+
+        from django.conf import settings
+
+        blueprint = (settings.BASE_DIR / "render.yaml").read_text()
+        port = re.search(r'key: EMAIL_PORT\s+value: "(\d+)"', blueprint).group(1)
+        self.assertNotIn(port, ("25", "465", "587"))
+
+
 class ContactFormRateLimitTests(TestCase):
     def setUp(self):
         cache.clear()
@@ -379,6 +425,13 @@ class OrderTests(TestCase):
                     response = self._order()
         self.assertFalse(send.call_args.kwargs["fail_silently"])
         self.assertRedirects(response, reverse("order_detail", args=[Order.objects.get().token]))
+
+    def test_order_logs_when_there_is_nowhere_to_send_the_email(self):
+        with self.settings(CONTACT_NOTIFY_EMAIL=""):
+            with self.assertLogs("core.views", level="WARNING") as logs:
+                self._order()
+        self.assertIn("CONTACT_NOTIFY_EMAIL is empty", logs.output[0])
+        self.assertEqual(len(mail.outbox), 0)
 
     def test_payment_code_is_recorded(self):
         from .models import Order

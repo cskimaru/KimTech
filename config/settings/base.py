@@ -119,20 +119,22 @@ EMAIL_BACKEND = env(
     "EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend"
 )
 EMAIL_HOST = env("EMAIL_HOST", default="")
-EMAIL_PORT = env.int("EMAIL_PORT", default=587)
+# 2525, not 587: Render's free plan blocks outbound ports 25, 465 and 587.
+EMAIL_PORT = env.int("EMAIL_PORT", default=2525)
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
 # Without a timeout, an unreachable mail server would hang the customer's order or enquiry.
 EMAIL_TIMEOUT = env.int("EMAIL_TIMEOUT", default=10)
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Nabec Networks Connection <info@nabec.co.ke>")
-CONTACT_NOTIFY_EMAIL = env("CONTACT_NOTIFY_EMAIL", default="")
+# "or" so that a variable left blank on the host still gives a working sender and recipient.
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="") or "Nabec Networks Connection <info@nabec.co.ke>"
+CONTACT_NOTIFY_EMAIL = env("CONTACT_NOTIFY_EMAIL", default="") or "info@nabec.co.ke"
 
 # --- Nabec Networks Connection company info, used by templates via a context processor ---
 COMPANY_NAME = "Nabec Networks Connection"
 COMPANY_LOCATION = "Nairobi, Kenya"
 COMPANY_TAGLINE = "Websites, business email and backups, set up for you"
-COMPANY_EMAIL = env("CONTACT_NOTIFY_EMAIL", default="info@nabec.co.ke")
+COMPANY_EMAIL = CONTACT_NOTIFY_EMAIL
 COMPANY_PHONES = ["+254 702 857 036", "+81 70-5659-9911"]
 # WhatsApp number in international format without "+" (used for wa.me chat links).
 COMPANY_WHATSAPP = env("COMPANY_WHATSAPP", default="254702857036")

@@ -84,24 +84,14 @@ def contact(request):
         if form.is_valid():
             contact_message = form.save()
 
-            notify_to = getattr(settings, "CONTACT_NOTIFY_EMAIL", "")
-            if notify_to:
-                try:
-                    send_mail(
-                        subject=f"New enquiry: {contact_message.get_service_interest_display()}",
-                        message=(
-                            f"Name: {contact_message.name}\n"
-                            f"Email: {contact_message.email}\n"
-                            f"Company: {contact_message.company}\n"
-                            f"Phone: {contact_message.phone}\n\n"
-                            f"{contact_message.message}"
-                        ),
-                        from_email=settings.DEFAULT_FROM_EMAIL,
-                        recipient_list=[notify_to],
-                        fail_silently=False,
-                    )
-                except Exception:
-                    logger.exception("Failed to send contact-form notification email")
+            _notify(
+                f"New enquiry: {contact_message.get_service_interest_display()}",
+                f"Name: {contact_message.name}\n"
+                f"Email: {contact_message.email}\n"
+                f"Company: {contact_message.company}\n"
+                f"Phone: {contact_message.phone}\n\n"
+                f"{contact_message.message}",
+            )
 
             messages.success(
                 request,
@@ -129,13 +119,15 @@ def _rate_limited(request, scope):
 
 
 def _notify(subject, body):
-    notify_to = getattr(settings, "CONTACT_NOTIFY_EMAIL", "")
+    """Email the business. A failure is logged, never shown to the customer: their request is already saved."""
+    notify_to = settings.CONTACT_NOTIFY_EMAIL
     if not notify_to:
+        logger.warning("Notification email not sent: CONTACT_NOTIFY_EMAIL is empty")
         return
     try:
         send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [notify_to], fail_silently=False)
     except Exception:
-        logger.exception("Failed to send order notification email")
+        logger.exception("Failed to send notification email")
 
 
 def order(request):
